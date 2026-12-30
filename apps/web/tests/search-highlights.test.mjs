@@ -26,6 +26,26 @@ test("a match crossing the original cutoff is shown in full", () => {
   assert.ok(snippet.length <= 100);
 });
 
+function assertBudgetSnippet(text) {
+  const [snippet] = highlights("budget", text);
+  assert.ok(snippet.isWellFormed());
+  assert.ok(snippet.includes("Budget"));
+  assert.ok(text.includes(snippet));
+  assert.ok(snippet.length <= 100);
+}
+
+test("a shifted snippet never starts inside an emoji", () => {
+  assertBudgetSnippet("a".repeat(60) + "🌱" + "b".repeat(45) + " Budget " + "c".repeat(150));
+});
+
+test("a shifted snippet never ends inside an emoji", () => {
+  assertBudgetSnippet("a".repeat(107) + " Budget " + "c".repeat(45) + "🌱" + "d".repeat(50));
+});
+
+test("lowercase expansion before a match keeps the original text offsets", () => {
+  assertBudgetSnippet("İ".repeat(150) + " Budget tomorrow " + "z".repeat(300));
+});
+
 test("short matches stay trimmed and only the first two matching sentences are shown", () => {
   const text = "  Budget review  \nOther notes\nNext budget!\nFinal budget";
   assert.deepEqual(highlights("budget", text), ["Budget review", "Next budget!"]);
