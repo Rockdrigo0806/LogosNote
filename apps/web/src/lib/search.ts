@@ -137,13 +137,22 @@ export function semanticSearch(
 function extractHighlights(content: string, queryWords: string[]): string[] {
     const sentences = content.split(/[。！？\n]/);
     const highlights: string[] = [];
+    const maxLength = 100;
 
     for (const sentence of sentences) {
-        const lower = sentence.toLowerCase();
-        if (queryWords.some((w) => lower.includes(w))) {
-            if (sentence.trim().length > 0) {
-                highlights.push(sentence.trim().slice(0, 100));
+        const text = sentence.trim();
+        const lower = text.toLowerCase();
+        for (const word of queryWords) {
+            const match = lower.indexOf(word);
+            if (match === -1) continue;
+
+            let start = 0;
+            if (text.length > maxLength && match + word.length > maxLength) {
+                const context = Math.max(0, Math.floor((maxLength - word.length) / 2));
+                start = Math.min(match - context, text.length - maxLength);
             }
+            highlights.push(text.slice(start, start + maxLength));
+            break;
         }
         if (highlights.length >= 2) break;
     }
